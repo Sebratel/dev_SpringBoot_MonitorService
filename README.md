@@ -70,10 +70,14 @@ altura do padrão de dashboards da Sebratel; os gráficos são SVG desenhados à
 ## Deploy em staging (Portainer)
 Stack a partir do Git: este repositório, branch `staging`, arquivo `docker-compose-stage.yml`. Imagem
 `ghcr.io/sebratel/monitor-service:staging`, publicada pelo GitHub Actions (`staging-image.yml`) a cada push em `staging`.
+Ao fim do workflow, o webhook da stack no Portainer (segredo `PORTAINER_MONITOR_WEBHOOK_URL`) faz o pull da imagem e o
+redeploy, como no gateway. Sem o segredo, o workflow só avisa e o redeploy fica manual.
 
 1. Suba antes a stack do gateway (cria a rede `gateway-backend`) e a `monitoring-containers`.
 2. No *Environment* da stack: `MONITOR_USER` e `MONITOR_PASS` (obrigatórios). `MONITOR_ALERTMANAGER_URL` é opcional
    (padrão `http://monitoring-alertmanager:9093`).
 3. No NPM, um proxy host para `monitor-service-stage:8107` (rede `proxy`).
-4. Ao subir esta stack, **remova a stack `api-gateway-monitoring`** (Prometheus + Grafana do gateway), senão os alertas
+4. Na stack, ative o **Webhook** e grave a URL no segredo do repositório:
+   `gh secret set PORTAINER_MONITOR_WEBHOOK_URL --repo Sebratel/dev_SpringBoot_MonitorService` (o comando pede o valor).
+5. Ao subir esta stack, **remova a stack `api-gateway-monitoring`** (Prometheus + Grafana do gateway), senão os alertas
    chegam em dobro.
