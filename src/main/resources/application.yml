@@ -29,7 +29,7 @@ monitor:
   # Servicos atras do gateway, na ordem da tela. Mesmos enderecos que o gateway usa para rotear (gateway.upstreams).
   services:
     massivas: ${MASSIVAS_URL:http://massivas-service-stage:8101}
-    splitters: ${SPLITTERS_URL:http://splitters-service-stage:8102}
+    splitters: ${SPLITTERS_URL:http://splitters-service:8102}
     comercial: ${COMERCIAL_URL:http://comercial-service-stage:8103}
     radius: ${RADIUS_URL:http://radius-service-stage:8104}
     estoque: ${ESTOQUE_URL:http://estoque-service-stage:8105}
