@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: monitor-service
+  jackson:
+    time-zone: UTC
+    serialization:
+      write-dates-as-timestamps: false
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: ${SERVER_PORT:8107}
+
+monitor:
+  # A cada 15 s le /actuator/prometheus e /actuator/health de cada instancia do gateway e de cada servico.
+  scrape-interval: ${MONITOR_SCRAPE_INTERVAL:15s}
+  scrape-timeout: ${MONITOR_SCRAPE_TIMEOUT:3s}
+  # Historico em memoria (some no restart). Historico longo fica no Grafana da Sebratel.
+  history-retention: ${MONITOR_HISTORY_RETENTION:6h}
+  auth:
+    user: ${MONITOR_USER:}
+    password: ${MONITOR_PASS:}
+  gateway:
+    # Nome do servico do gateway na rede gateway-backend: o DNS do Docker devolve um IP por instancia.
+    dns-name: ${MONITOR_GATEWAY_DNS:api-gateway}
+    management-port: ${MONITOR_GATEWAY_MANAGEMENT_PORT:8086}
+    min-instances: ${MONITOR_GATEWAY_MIN_INSTANCES:2}
+  # Servicos atras do gateway, na ordem da tela. Mesmos enderecos que o gateway usa para rotear (gateway.upstreams).
+  services:
+    massivas: ${MASSIVAS_URL:http://massivas-service-stage:8101}
+    splitters: ${SPLITTERS_URL:http://splitters-service-stage:8102}
+    comercial: ${COMERCIAL_URL:http://comercial-service-stage:8103}
+    radius: ${RADIUS_URL:http://radius-service-stage:8104}
+    estoque: ${ESTOQUE_URL:http://estoque-service-stage:8105}
+    pessoas: ${PESSOAS_URL:http://pessoas-service-stage:8106}
+  alerts:
+    # Alertmanager da stack monitoring-containers (entrega ao n8n -> e-mail). Vazio = alertas so na tela.
+    alertmanager-url: ${MONITOR_ALERTMANAGER_URL:}
+    origin: ${MONITOR_ALERT_ORIGIN:api-gateway}
+    resend-interval: 1m
+    error-ratio: 0.05
+    min-requests-per-second: 0.1
+    p95-seconds: 10
+    heap-ratio: 0.85
+    consumer4xx-per-second: 1
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

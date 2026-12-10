@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitoria do API Gateway</title>
+  <link rel="stylesheet" href="monitor.css">
+  <script src="monitor.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Monitoria do API Gateway</h1>
+    <span class="selo" id="selo-geral"><span class="ponto"></span><span id="selo-texto">Carregando</span></span>
+    <span class="sub" id="atualizado">Aguardando a primeira coleta</span>
+    <span class="espaco"></span>
+    <div class="segmentado" role="group" aria-label="Periodo dos graficos" id="periodo">
+      <button type="button" data-minutos="15">15 min</button>
+      <button type="button" data-minutos="60" aria-pressed="true">1 h</button>
+      <button type="button" data-minutos="360">6 h</button>
+    </div>
+  </header>
+
+  <div class="aviso" id="aviso" hidden role="status"></div>
+
+  <main>
+    <section class="kpis" id="kpis" aria-label="Indicadores"></section>
+
+    <section class="faixa faixa-a">
+      <article class="visual">
+        <header><h2>Serviços atrás do gateway</h2><span class="sub">tendência no período escolhido; erros 5xx e p95 no último intervalo de coleta</span></header>
+        <div class="corpo" id="servicos"></div>
+      </article>
+      <article class="visual">
+        <header><h2>Alertas</h2><span class="sub" id="alertas-sub">regras avaliadas a cada coleta</span></header>
+        <div class="corpo" id="alertas"></div>
+      </article>
+    </section>
+
+    <section class="faixa faixa-b">
+      <article class="visual">
+        <header><h2>Tráfego do gateway</h2><span class="sub">requisições por segundo, todas as instâncias</span></header>
+        <div class="corpo grafico">
+          <div class="legenda"><span><i class="serie-total"></i>Total</span><span><i class="serie-erro"></i>Respostas 5xx</span></div>
+          <div class="area" id="grafico-trafego"></div>
+        </div>
+      </article>
+      <article class="visual">
+        <header><h2>Consumidores</h2><span class="sub">sistemas que chamam o gateway, agora</span></header>
+        <div class="corpo" id="consumidores"></div>
+      </article>
+      <article class="visual">
+        <header><h2>Instâncias do gateway</h2><span class="sub">balanceamento entre réplicas</span></header>
+        <div class="corpo" id="instancias"></div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

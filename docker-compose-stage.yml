@@ -1,0 +1,52 @@
+# Stack de STAGING (Portainer, a partir do Git: branch staging). A imagem e construida no GitHub Actions
+# (workflow staging-image.yml) e publicada no GHCR; o Portainer so a baixa.
+# Redes:
+#   - gateway-backend (privada): enxerga as instancias do gateway (actuator na 8086) e os 6 servicos.
+#   - proxy: o NPM chega na tela por aqui (proxy host -> monitor-service-stage:8107). Nenhuma porta publicada no host.
+#   - monitoring-containers: entrega os alertas ao Alertmanager ja existente (-> n8n -> e-mail).
+# Suba antes a stack do gateway (cria a gateway-backend) e a monitoring-containers.
+services:
+  monitor-service:
+    image: ghcr.io/sebratel/monitor-service:staging
+    pull_policy: always
+    container_name: monitor-service-stage
+    restart: unless-stopped
+    mem_limit: 384m
+    networks:
+      - backend
+      - proxy
+      - alertas
+    environment:
+      - SERVER_PORT=8107
+      - APP_ENV=staging
+      - TZ=America/Sao_Paulo
+      - JAVA_OPTS=-XX:MaxRAMPercentage=60 -XX:+ExitOnOutOfMemoryError
+      # Login da tela. Sem as duas, o servico nao sobe.
+      - MONITOR_USER=${MONITOR_USER:?defina MONITOR_USER no Environment da stack}
+      - MONITOR_PASS=${MONITOR_PASS:?defina MONITOR_PASS no Environment da stack}
+      - MONITOR_GATEWAY_DNS=api-gateway
+      - MONITOR_GATEWAY_MIN_INSTANCES=2
+      - MASSIVAS_URL=http://massivas-service-stage:8101
+      - SPLITTERS_URL=http://splitters-service-stage:8102
+      - COMERCIAL_URL=http://comercial-service-stage:8103
+      - RADIUS_URL=http://radius-service-stage:8104
+      - ESTOQUE_URL=http://estoque-service-stage:8105
+      - PESSOAS_URL=http://pessoas-service-stage:8106
+      - MONITOR_ALERTMANAGER_URL=${MONITOR_ALERTMANAGER_URL:-http://monitoring-alertmanager:9093}
+      - MONITOR_ALERT_ORIGIN=api-gateway
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8107'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+networks:
+  backend:
+    name: gateway-backend
+    external: true   # criada pela stack do gateway
+  proxy:
+    external: true
+  alertas:
+    name: monitoring-containers
+    external: true   # criada pela stack monitoring-containers (Alertmanager -> n8n -> e-mail)
