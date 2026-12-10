@@ -2,8 +2,10 @@
 # (workflow staging-image.yml) e publicada no GHCR; o Portainer so a baixa.
 # Redes:
 #   - gateway-backend (privada): enxerga as instancias do gateway (actuator na 8086) e os 6 servicos.
-#   - proxy: o NPM chega na tela por aqui (proxy host -> monitor-service-stage:8107). Nenhuma porta publicada no host.
+#   - proxy: o NPM tambem alcanca o container por aqui (monitor-service-stage:8107), se um dia ganhar dominio com HTTPS.
 #   - monitoring-containers: entrega os alertas ao Alertmanager ja existente (-> n8n -> e-mail).
+# Acesso hoje: http://<IP-do-host>:8107 (HTTP puro, sem DNS). O login e Basic: a senha trafega sem criptografia; restrinja a
+# 8107 por firewall aos IPs que precisam da tela.
 # Suba antes a stack do gateway (cria a gateway-backend) e a monitoring-containers.
 services:
   monitor-service:
@@ -12,6 +14,8 @@ services:
     container_name: monitor-service-stage
     restart: unless-stopped
     mem_limit: 384m
+    ports:
+      - "8107:8107"
     networks:
       - backend
       - proxy

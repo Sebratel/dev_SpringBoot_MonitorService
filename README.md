@@ -76,7 +76,8 @@ redeploy, como no gateway. Sem o segredo, o workflow só avisa e o redeploy fica
 1. Suba antes a stack do gateway (cria a rede `gateway-backend`) e a `monitoring-containers`.
 2. No *Environment* da stack: `MONITOR_USER` e `MONITOR_PASS` (obrigatórios). `MONITOR_ALERTMANAGER_URL` é opcional
    (padrão `http://monitoring-alertmanager:9093`).
-3. No NPM, um proxy host para `monitor-service-stage:8107` (rede `proxy`).
+3. A tela abre em `http://<IP-do-host>:8107` (a porta é publicada no host; sem DNS). É HTTP puro com login Basic: restrinja a 8107
+   por firewall. Com domínio e HTTPS no futuro, use um proxy host no NPM para `monitor-service-stage:8107` (rede `proxy`).
 4. Na stack, ative o **Webhook** e grave a URL no segredo do repositório:
    `gh secret set PORTAINER_MONITOR_WEBHOOK_URL --repo Sebratel/dev_SpringBoot_MonitorService` (o comando pede o valor).
 5. Ao subir esta stack, **remova a stack `api-gateway-monitoring`** (Prometheus + Grafana do gateway), senão os alertas
