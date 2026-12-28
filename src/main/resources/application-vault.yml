@@ -1,0 +1,33 @@
+# Perfil "vault": busca os segredos no HashiCorp Vault em vez das variaveis do Portainer. Ver docs/VAULT.md.
+# Ligado no compose de staging quando VAULT_ROLE_ID esta na stack. Sem o perfil (dev local e testes), nada muda.
+#
+# As chaves de secret/monitor-service/staging (KV v2) tem o mesmo nome das variaveis de ambiente e entram com o
+# prefixo "cofre.". Sem o prefixo, a variavel vazia que o compose passa venceria o valor do Vault.
+spring:
+  config:
+    import: vault://secret/monitor-service/staging?prefix=cofre.
+  cloud:
+    vault:
+      enabled: true
+      uri: ${VAULT_ADDR}
+      authentication: APPROLE
+      app-role:
+        role-id: ${VAULT_ROLE_ID}
+        secret-id: ${VAULT_SECRET_ID}
+      # Vault inacessivel, selado ou AppRole invalido: o servico NAO sobe.
+      fail-fast: true
+      connection-timeout: 5000
+      read-timeout: 15000
+
+# Os segredos so sao lidos no boot: o Vault fora do ar depois disso nao derruba o servico.
+management:
+  health:
+    vault:
+      enabled: false
+
+monitor:
+  auth:
+    user: ${cofre.MONITOR_USER:${MONITOR_USER:}}
+    password: ${cofre.MONITOR_PASS:${MONITOR_PASS:}}
+  alerts:
+    alertmanager-url: ${cofre.MONITOR_ALERTMANAGER_URL:${MONITOR_ALERTMANAGER_URL:}}
