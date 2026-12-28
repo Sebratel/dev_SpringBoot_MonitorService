@@ -20,14 +20,23 @@ services:
       - backend
       - proxy
       - alertas
+    # O Vault roda em outra stack e publica a 8200 no host: "vault.interno" aponta para o host.
+    extra_hosts:
+      - "vault.interno:host-gateway"
     environment:
       - SERVER_PORT=8107
       - APP_ENV=staging
       - TZ=America/Sao_Paulo
       - JAVA_OPTS=-XX:MaxRAMPercentage=60 -XX:+ExitOnOutOfMemoryError
+      # Segredos no Vault (docs/VAULT.md). O perfil "vault" liga sozinho quando VAULT_ROLE_ID esta na stack; sem ele
+      # valem as variaveis abaixo. Com ele, cada chave que existir no Vault vence a variavel de mesmo nome.
+      - SPRING_PROFILES_ACTIVE=${VAULT_ROLE_ID:+vault}
+      - VAULT_ADDR=${VAULT_ADDR:-http://vault.interno:8200}
+      - VAULT_ROLE_ID=${VAULT_ROLE_ID:-}
+      - VAULT_SECRET_ID=${VAULT_SECRET_ID:-}
       # Login da tela. Sem as duas, o servico nao sobe.
-      - MONITOR_USER=${MONITOR_USER:?defina MONITOR_USER no Environment da stack}
-      - MONITOR_PASS=${MONITOR_PASS:?defina MONITOR_PASS no Environment da stack}
+      - MONITOR_USER=${MONITOR_USER:-}
+      - MONITOR_PASS=${MONITOR_PASS:-}
       - MONITOR_GATEWAY_DNS=api-gateway
       - MONITOR_GATEWAY_MIN_INSTANCES=2
       - MASSIVAS_URL=http://massivas-service-stage:8101

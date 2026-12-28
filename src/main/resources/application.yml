@@ -1,4 +1,8 @@
 spring:
+  # So o perfil "vault" liga (application-vault.yml).
+  cloud:
+    vault:
+      enabled: false
   application:
     name: monitor-service
   jackson:
